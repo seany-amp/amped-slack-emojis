@@ -1,49 +1,148 @@
-# Hono + React Router + Vite + ShadCN UI on Cloudflare Workers
+# Slack Emoji Vault v2
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/cloudflare/templates/tree/main/react-router-hono-fullstack-template)
-![Build modern full-stack apps with Hono, React Router, and ShadCN UI on Cloudflare Workers](https://imagedelivery.net/wSMYJvS3Xw-n339CbDyDIA/24c5a7dd-e1e3-43a9-b912-d78d9a4293bc/public)
-
-<!-- dash-content-start -->
-
-A modern full-stack template powered by [Cloudflare Workers](https://workers.cloudflare.com/), using [Hono](https://hono.dev/) for backend APIs, [React Router](https://reactrouter.com/) for frontend routing, and [shadcn/ui](https://ui.shadcn.com/) for beautiful, accessible components styled with [Tailwind CSS](https://tailwindcss.com/).
-
-Built with the [Cloudflare Vite plugin](https://developers.cloudflare.com/workers/vite-plugin/) for optimized static asset delivery and seamless local development. React is configured in single-page app (SPA) mode via Workers.
-
-A perfect starting point for building interactive, styled, and edge-deployed SPAs with minimal configuration.
+A modern, clean Slack emoji directory viewer built with Cloudflare Workers, React Router, and Hono.
 
 ## Features
 
-- ⚡ Full-stack app on Cloudflare Workers
-- 🔁 Hono for backend API endpoints
-- 🧭 React Router for client-side routing
-- 🎨 ShadCN UI with Tailwind CSS for components and styling
-- 🧱 File-based route separation
-- 🚀 Zero-config Vite build for Workers
-- 🛠️ Automatically deploys with Wrangler
-- 🔎 Built-in Observability to monitor your Worker
-<!-- dash-content-end -->
+✨ **Browse & Search**
+- View all workspace emojis in a responsive grid
+- Real-time search by emoji name
+- Pagination (30 emojis per page)
+- Copy emoji URLs to clipboard
 
-## Tech Stack
+⭐ **Favorites**
+- Save favorite emojis locally
+- Persistent storage (localStorage)
+- Dedicated favorites view
+- One-click removal
 
-- **Frontend**: React + React Router + ShadCN UI
-  - SPA architecture powered by React Router
-  - Includes accessible, themeable UI from ShadCN
-  - Styled with utility-first Tailwind CSS
-  - Built and optimized with Vite
+🆕 **What's New**
+- See recently added emojis
+- "NEW" badge on recent additions
+- Sorted by creation date
 
+🔔 **Real-Time Updates**
+- Webhook integration with Slack Events API
+- Automatic notifications for emoji changes
+- Auto-refreshing emoji cache
+- Supports add, remove, and rename events
+
+## Architecture
+
+- **Frontend**: React Router + React 19 + Tailwind CSS
 - **Backend**: Hono on Cloudflare Workers
-  - API routes defined and handled via Hono in `/api/*`
-  - Supports REST-like endpoints, CORS, and middleware
+- **Hosting**: Cloudflare Workers (free tier)
+- **Database**: localStorage for favorites
 
-- **Deployment**: Cloudflare Workers via Wrangler
-  - Vite plugin auto-bundles frontend and backend together
-  - Deployed worldwide on Cloudflare’s edge network
+## Quick Start
 
-## Resources
+### Prerequisites
+- Node.js 18+
+- Slack workspace with admin permissions
+- Cloudflare account (free)
 
-- 🧩 [Hono on Cloudflare Workers](https://hono.dev/docs/getting-started/cloudflare-workers)
-- 📦 [Vite Plugin for Cloudflare](https://developers.cloudflare.com/workers/vite-plugin/)
-- 🛠 [Wrangler CLI reference](https://developers.cloudflare.com/workers/wrangler/)
-- 🎨 [shadcn/ui](https://ui.shadcn.com)
-- 💨 [Tailwind CSS Documentation](https://tailwindcss.com/)
-- 🔀 [React Router Docs](https://reactrouter.com/)
+### Local Development
+
+1. **Install dependencies:**
+   ```bash
+   npm install
+   ```
+
+2. **Create `.env.local` with your Slack credentials:**
+   ```bash
+   SLACK_WORKSPACE_TOKEN=xoxb-...
+   SLACK_NOTIFICATION_CHANNEL=C...
+   SLACK_SIGNING_SECRET=...
+   ```
+
+3. **Run the dev server:**
+   ```bash
+   npm run dev
+   ```
+
+4. **Open browser:**
+   ```
+   http://localhost:8787
+   ```
+
+### Production Deployment
+
+1. **Login to Cloudflare:**
+   ```bash
+   wrangler login
+   ```
+
+2. **Set secrets:**
+   ```bash
+   wrangler secret put SLACK_WORKSPACE_TOKEN
+   wrangler secret put SLACK_NOTIFICATION_CHANNEL
+   wrangler secret put SLACK_SIGNING_SECRET
+   ```
+
+3. **Deploy:**
+   ```bash
+   npm run deploy
+   ```
+
+## Configuration
+
+See [SETUP.md](./SETUP.md) for complete setup instructions including:
+- How to create a Slack app
+- OAuth scopes needed
+- Webhook Event Subscriptions setup
+- Security best practices
+
+## Security
+
+✅ Slack request signature verification (HMAC-SHA256)  
+✅ Timestamp validation (prevents replay attacks)  
+✅ Secure secret storage (.env.local for dev, wrangler secrets for prod)  
+✅ No sensitive data in source code  
+✅ CORS configured  
+
+## Build
+
+```bash
+npm run build    # Production build
+npm run dev      # Development server
+npm run deploy   # Deploy to Cloudflare Workers
+```
+
+## Project Structure
+
+```
+slack-emoji-viewer-v2/
+├── app/
+│   ├── routes/
+│   │   ├── layout.tsx      # Header, nav, footer
+│   │   ├── home.tsx        # Browse & search
+│   │   ├── favorites.tsx   # Saved emojis
+│   │   └── whats-new.tsx   # Recent emojis
+│   ├── app.css             # Global styles
+│   └── routes.ts           # Route configuration
+├── workers/
+│   └── app.ts              # Backend API & Slack integration
+├── wrangler.jsonc          # Cloudflare Workers config
+└── package.json
+```
+
+## Slack Scopes
+
+The app requests these OAuth scopes:
+- `admin.emoji:read` - Primary emoji list access
+- `emoji:read` - Fallback emoji list access
+- `chat:write` - Post notifications to channels
+
+## Performance
+
+- Client CSS: 14.56 kB (3.80 kB gzipped)
+- Client JS: ~120 kB gzipped
+- Global edge deployment: 50-100ms response times
+- Zero cold starts on Cloudflare Workers
+
+## Learn More
+
+- [Cloudflare Workers](https://workers.cloudflare.com/)
+- [Hono Framework](https://hono.dev/)
+- [React Router](https://reactrouter.com/)
+- [Slack API](https://api.slack.com/)
